@@ -10,11 +10,11 @@ function App() {
   const [error, setError] = useState("");
   const [selectedMeal, setSelectedMeal] = useState(null);
 
-  // Search by ingredient
+  // 🔍 Search by recipe name (not only ingredient)
   async function handleSearch(e) {
     e.preventDefault();
     if (!query.trim()) {
-      setError("Please enter an ingredient (e.g., chicken, tomato)");
+      setError("Please enter a recipe name or ingredient");
       setMeals([]);
       return;
     }
@@ -24,14 +24,15 @@ function App() {
     setMeals([]);
 
     try {
-      const url = `https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(
+      // updated API: search.php?s=
+      const url = `https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(
         query
       )}`;
       const res = await fetch(url);
       const data = await res.json();
 
       if (!data.meals) {
-        setError("No recipes found for that ingredient.");
+        setError("No recipes found. Try another keyword.");
       } else {
         setMeals(data.meals);
       }
@@ -42,7 +43,7 @@ function App() {
     }
   }
 
-  // Load details when clicking a recipe
+  // fetch details for modal
   async function openMealDetails(id) {
     try {
       setLoading(true);
@@ -67,12 +68,12 @@ function App() {
   return (
     <div className="container">
       <h1>🍽️ Recipe Ideas</h1>
-      <p className="subtitle">Search by ingredient and get quick recipes</p>
+      <p className="subtitle">Search by dish name or ingredient</p>
 
       <form onSubmit={handleSearch} className="search-box">
         <input
           type="text"
-          placeholder="e.g., chicken, tomato, rice"
+          placeholder="e.g., biryani, tomato rice, pasta"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
